@@ -4,6 +4,7 @@ from app.deps.security import require_jwt_user
 
 from . import (
     auth,
+    campaigns,
     clips,
     cloud_ai,
     config,
@@ -63,3 +64,5 @@ api_router.include_router(social.router, tags=["social"], prefix="/social")
 api_router.include_router(
     local_youtube_uploads.router, tags=["youtube-local-uploads"], prefix="/youtube/local-uploads"
 )
+
+api_router.include_router(campaigns.router, tags=["campaigns"], prefix="/campaigns")

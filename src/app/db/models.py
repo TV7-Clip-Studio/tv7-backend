@@ -522,3 +522,68 @@ class LocalYouTubeUpload(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class ReleaseCampaign(Base):
+    """Owner-scoped release intent; imported posts remain producer observations."""
+
+    __tablename__ = "release_campaigns"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "creator_profile_id",
+            "producer_namespace",
+            "release_id",
+            name="uq_release_campaign_owner",
+        ),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    creator_profile_id: Mapped[str] = mapped_column(String(80), index=True)
+    producer_namespace: Mapped[str] = mapped_column(String(120))
+    release_id: Mapped[str] = mapped_column(String(120))
+    package_revision: Mapped[int] = mapped_column(Integer)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    package_digest: Mapped[str] = mapped_column(String(64))
+    package_json: Mapped[str] = mapped_column(Text)
+    schedule_json: Mapped[str] = mapped_column(Text, default="{}")
+    reviews_json: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class CampaignSlot(Base):
+    """Reserved proposed slot per destination, with concurrent collision protection."""
+
+    __tablename__ = "campaign_slots"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "creator_profile_id",
+            "platform",
+            "target_account_ref",
+            "scheduled_at",
+            name="uq_campaign_destination_slot",
+        ),
+        UniqueConstraint(
+            "user_id",
+            "creator_profile_id",
+            "platform",
+            "target_account_ref",
+            "checksum_sha256",
+            name="uq_campaign_destination_media",
+        ),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        ForeignKey("release_campaigns.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    creator_profile_id: Mapped[str] = mapped_column(String(80))
+    asset_id: Mapped[str] = mapped_column(String(120))
+    platform: Mapped[str] = mapped_column(String(20))
+    target_account_ref: Mapped[str] = mapped_column(String(255))
+    checksum_sha256: Mapped[str] = mapped_column(String(64))
+    scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
